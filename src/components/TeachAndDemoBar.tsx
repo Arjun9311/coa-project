@@ -21,7 +21,7 @@ export const TeachMePanel: React.FC<TeachMePanelProps> = ({
   const isLast = stepIndex === TEACH_ME_STEPS.length - 1;
 
   return (
-    <section className="guide-banner guide-banner--teach" aria-label="Teach Me Guided Tutorial">
+    <section className="guide-banner guide-banner--teach guide-enter" aria-label="Teach Me Guided Tutorial">
       <div className="guide-top">
         <div className="guide-badges">
           <span className="guide-pill guide-pill--purple">Teach Me Mode</span>
@@ -39,7 +39,7 @@ export const TeachMePanel: React.FC<TeachMePanelProps> = ({
         </div>
       </div>
 
-      <div className="guide-body">
+      <div key={step.stepNumber} className="guide-body explain-slide-in">
         <h2>{step.title}</h2>
         <p>{step.explanation}</p>
       </div>
@@ -99,7 +99,7 @@ export const AutoDemoPanel: React.FC<AutoDemoPanelProps> = ({
   const isLast = demoIndex === AUTO_DEMO_STEPS.length - 1;
 
   return (
-    <section className="guide-banner guide-banner--demo" aria-label="Automatic Demonstration">
+    <section className="guide-banner guide-banner--demo guide-enter" aria-label="Automatic Demonstration">
       <div className="guide-top">
         <div className="guide-badges">
           <span className="guide-pill guide-pill--green">Show Me How It Works</span>
@@ -134,7 +134,7 @@ export const AutoDemoPanel: React.FC<AutoDemoPanelProps> = ({
         </div>
       </div>
 
-      <div className="guide-body">
+      <div key={demo.demoNumber} className="guide-body explain-slide-in">
         <div className="demo-title-row">
           <h2>{demo.title}</h2>
           <span className="demo-formula-chip">{demo.setupLabel}</span>

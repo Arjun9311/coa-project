@@ -28,7 +28,6 @@ export const PresentationBanner: React.FC<PresentationBannerProps> = ({
   const isFirst = currentStepIndex === 0;
   const isLast = currentStepIndex === PRESENTATION_STEPS.length - 1;
 
-  // Keyboard arrow navigation for classroom presentations
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'ArrowRight') {
@@ -47,7 +46,7 @@ export const PresentationBanner: React.FC<PresentationBannerProps> = ({
   }, [isFirst, isLast, onExit, onNext, onPrevious]);
 
   return (
-    <section className="presentation-banner" aria-label="Presentation Mode Guide">
+    <section className="presentation-banner guide-enter" aria-label="Presentation Mode Guide">
       <div className="presentation-header">
         <div className="presentation-progress">
           <span className="presentation-badge">Presentation Mode</span>
@@ -87,7 +86,7 @@ export const PresentationBanner: React.FC<PresentationBannerProps> = ({
         </div>
       </div>
 
-      <div className="presentation-body">
+      <div key={step.stepNumber} className="presentation-body explain-slide-in">
         <h2 className="presentation-step-title">{step.title}</h2>
         <p className="presentation-step-desc">{step.description}</p>
       </div>

@@ -31,7 +31,7 @@ export const TruthTable: React.FC<TruthTableProps> = ({
   const risingEdgeActive = lastEdge === 'rising';
 
   return (
-    <section className="panel" aria-label="Dynamic Truth Table">
+    <section className="panel enter-card-sub" aria-label="Dynamic Truth Table">
       <div className="panel-heading">
         <div>
           <h2>Dynamic Truth Table (On Rising Clock Edge)</h2>
@@ -81,7 +81,7 @@ export const TruthTable: React.FC<TruthTableProps> = ({
                   </td>
                   <td>
                     {isSelected ? (
-                      <span className="active-indicator">
+                      <span className={`active-indicator ${risingEdgeActive ? 'status-applied-pop' : ''}`}>
                         {risingEdgeActive ? '● Applied!' : '● Selected'}
                       </span>
                     ) : (

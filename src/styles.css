@@ -31,9 +31,16 @@ body {
   margin: 0;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--bg-page);
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(37, 99, 235, 0.06), transparent 42%),
+    radial-gradient(circle at 84% 22%, rgba(124, 58, 237, 0.05), transparent 40%),
+    radial-gradient(rgba(148, 163, 184, 0.28) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+  background-position: 0 0, 0 0, 0 0;
   color: var(--text-main);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  animation: ambientGlowShift 18s ease-in-out infinite alternate;
 }
 
 h1,
@@ -64,6 +71,7 @@ p {
   align-items: center;
   gap: 14px;
   margin-bottom: 16px;
+  animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .course-pill {
@@ -305,29 +313,41 @@ p {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: 292px;
-  gap: 10px;
+  height: 298px;
+  gap: 9px;
 }
 
 .simple-switch-card {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  padding: 8px 14px;
+  padding: 8px 13px;
   border-radius: 16px;
   border: 2.5px solid #cbd5e1;
   background: #ffffff;
   cursor: pointer;
   text-align: left;
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
-  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, opacity 0.2s ease;
+  transition:
+    transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    opacity 0.3s ease;
 }
 
 .simple-switch-card:hover:not(:disabled) {
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.11);
+}
+
+.simple-switch-card:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
 }
 
 .simple-switch-card:disabled {
@@ -339,7 +359,8 @@ p {
 }
 
 .simple-switch-card.is-highlighted {
-  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.28);
+  transform: scale(1.03);
+  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.28), 0 10px 22px rgba(124, 58, 237, 0.16);
   border-color: var(--purple) !important;
 }
 
@@ -1754,5 +1775,511 @@ p {
 
   .btn-quick--gray {
     margin-left: 0;
+  }
+}
+
+/* ==================== ENHANCED HARDWARE ANIMATIONS ==================== */
+
+@keyframes ambientGlowShift {
+  0% {
+    background-position: 0% 0%, 100% 0%, 0 0;
+  }
+  100% {
+    background-position: 10% 8%, 90% 14%, 0 0;
+  }
+}
+
+@keyframes fadeSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.enter-card-main {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.enter-card-sub {
+  animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+.enter-ctrl-1 {
+  animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+.enter-ctrl-2 {
+  animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+}
+.enter-ctrl-3 {
+  animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+}
+
+.enter-memory-box {
+  animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.38s both;
+}
+
+.enter-output-bulb {
+  animation: fadeSlideUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+}
+
+.guide-enter {
+  animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Wire drawing & dimming */
+.wire-draw-in {
+  transition: stroke 0.28s ease, stroke-width 0.28s ease, opacity 0.3s ease;
+}
+
+.wire-dimmed {
+  opacity: 0.62;
+  transition: opacity 0.3s ease;
+}
+
+.feedback-retention-group {
+  transition: opacity 0.3s ease;
+}
+
+.feedback-retention-group.is-subtle {
+  opacity: 0.48;
+}
+
+.feedback-retention-group.is-active {
+  opacity: 1;
+}
+
+/* Hardware Toggle Sliders */
+.switch-top-row,
+.ctrl-top-row {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2px;
+}
+
+.hw-toggle-track {
+  position: relative;
+  width: 38px;
+  height: 20px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background-color 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  flex-shrink: 0;
+}
+
+.hw-toggle-track.is-on {
+  background: var(--green);
+}
+
+.hw-toggle-track--purple {
+  background: #c4b5fd;
+}
+
+.hw-toggle-track--purple.is-on {
+  background: var(--green);
+}
+
+.hw-toggle-thumb {
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hw-toggle-track.is-on .hw-toggle-thumb {
+  transform: translateX(18px);
+}
+
+.hw-clock-led {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fdba74;
+  border: 1.5px solid #ea580c;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.hw-clock-led.is-active {
+  background: #fef08a;
+  box-shadow: 0 0 10px #f59e0b;
+  transform: scale(1.2);
+}
+
+/* Physical Clock Button Ripple */
+.ctrl-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.ctrl-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+}
+
+.ctrl-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+.clock-btn-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(251, 146, 60, 0.45);
+  transform: translate(-50%, -50%) scale(0.2);
+  pointer-events: none;
+  animation: btnRippleExpand 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes btnRippleExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(9.5);
+    opacity: 0;
+  }
+}
+
+/* Animated Padlock Shackle */
+.padlock-shackle {
+  transform-box: fill-box;
+  transform-origin: 12px 7px;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.padlock-shackle.is-open {
+  transform: translateY(-2px) rotate(22deg);
+}
+
+.padlock-shackle.is-closed {
+  transform: translateY(0) rotate(0deg);
+}
+
+/* Memory Box Write & Hold Animations */
+.memory-box-rect {
+  transition: fill 0.35s ease, stroke 0.35s ease, filter 0.35s ease;
+}
+
+.memory-expand-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: memoryRingExpand 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes memoryRingExpand {
+  0% {
+    transform: scale(0.97);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.08);
+    opacity: 0;
+  }
+}
+
+.memory-write-flash {
+  animation: writeIllum 0.5s ease-out;
+}
+
+@keyframes writeIllum {
+  0% {
+    filter: drop-shadow(0 0 0 rgba(34, 197, 94, 0));
+  }
+  40% {
+    filter: drop-shadow(0 0 18px rgba(34, 197, 94, 0.6));
+  }
+  100% {
+    filter: drop-shadow(0 0 12px rgba(22, 163, 74, 0.35));
+  }
+}
+
+.hold-gentle-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: holdPulse 0.48s ease-in-out;
+}
+
+@keyframes holdPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+
+/* Binary Digit Rolling / Flipping Transitions */
+.bit-roll {
+  display: inline-block;
+  animation: htmlDigitRoll 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bit-flash {
+  animation: htmlDigitRoll 0.3s cubic-bezier(0.22, 1, 0.36, 1), digitBgPulse 0.5s ease-out;
+}
+
+@keyframes htmlDigitRoll {
+  0% {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes digitBgPulse {
+  0% {
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.35);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+  }
+}
+
+.svg-digit-flip {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: svgDigitFlip 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes svgDigitFlip {
+  0% {
+    opacity: 0.15;
+    transform: translateY(-8px) scaleY(0.45);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(1px) scaleY(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+/* Pulse digit tokens on SVG motion paths */
+.pulse-digit-text {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.pulse-digit-small {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.pulse-digit-tiny {
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.pulse-fade-out {
+  animation: pulseFade 0.52s ease-out forwards;
+}
+
+@keyframes pulseFade {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Realistic Output Bulb Bloom */
+.bulb-bloom {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bulb-bloom.is-on {
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+.bulb-bloom.is-off {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+.bulb-rays {
+  transition: opacity 0.35s ease;
+}
+
+.bulb-rays.is-off {
+  opacity: 0;
+}
+
+.bulb-glass-circle,
+.output-card-rect,
+.output-pill-rect {
+  transition: fill 0.38s ease, stroke 0.38s ease, filter 0.38s ease;
+}
+
+/* Engineering Mode extra visual cues */
+.legend-dot--cyan {
+  background: #06b6d4;
+}
+
+.legend-dot--purple {
+  background: #7c3aed;
+}
+
+.d-waiting-dot {
+  animation: dWaitingPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes dWaitingPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.waiting-clk-note {
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.mux-switch-flash {
+  animation: muxGlowFlash 0.42s ease-out;
+}
+
+@keyframes muxGlowFlash {
+  0% {
+    stroke-width: 12;
+    opacity: 0.95;
+  }
+  100% {
+    stroke-width: 8;
+    opacity: 1;
+  }
+}
+
+/* Cinematic Spotlight & Dimming */
+.svg-spotlight-active,
+.svg-highlight-spotlight {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(1.025);
+  opacity: 1;
+  filter: drop-shadow(0 0 10px rgba(124, 58, 237, 0.38));
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, filter 0.35s ease;
+}
+
+.svg-dimmed {
+  opacity: 0.36;
+  transition: transform 0.35s ease, opacity 0.35s ease, filter 0.35s ease;
+}
+
+/* Live Explanation Animations (zero layout shift) */
+.live-explain-box {
+  min-height: 66px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+
+.live-explain-content {
+  min-height: 40px;
+}
+
+.live-explain-box.is-success-flash {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+}
+
+.explain-slide-in {
+  animation: explainEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes explainEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.msg-kw {
+  font-weight: 800;
+  padding: 0 3px;
+  border-radius: 4px;
+}
+
+.msg-kw--green {
+  color: #15803d;
+  background: rgba(220, 252, 231, 0.75);
+}
+
+.msg-kw--blue {
+  color: #1d4ed8;
+  background: rgba(219, 234, 254, 0.75);
+}
+
+.msg-kw--purple {
+  color: #6d28d9;
+  background: rgba(237, 233, 254, 0.75);
+}
+
+.msg-kw--orange {
+  color: #c2410c;
+  background: rgba(255, 237, 213, 0.85);
+}
+
+.truth-table tbody tr {
+  transition: background-color 0.25s ease;
+}
+
+.status-applied-pop {
+  display: inline-block;
+  animation: htmlDigitRoll 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==================== REDUCED MOTION SUPPORT ==================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .wire-flow-active,
+  .wire-flow-fast,
+  .bulb-rays,
+  .d-waiting-dot {
+    animation: none !important;
+    stroke-dasharray: none !important;
   }
 }
