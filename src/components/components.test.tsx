@@ -194,5 +194,7 @@ describe('Complete Component Rendering & UI Integration', () => {
 
     const infoHtml = renderToStaticMarkup(<ProjectInfoSection />);
     expect(infoHtml).toContain('One-Bit Memory Using D Flip-Flop and Multiplexer');
+    expect(infoHtml).toContain('LG-06');
+    expect(infoHtml).toContain('Pravallika, Shashank, Rishi, Abhiram, Manivardhan, Arjun');
   });
 });

@@ -9,9 +9,9 @@ interface ProjectDetails {
 const STORAGE_KEY = 'one-bit-memory-project-info-v1';
 
 const DEFAULT_PROJECT_DETAILS: ProjectDetails = {
-  lgNumber: 'LG-01',
+  lgNumber: 'LG-06',
   collegeName: 'Department of Computer Engineering (B.Tech COA)',
-  groupMembers: 'Student 1, Student 2, Student 3',
+  groupMembers: 'Pravallika, Shashank, Rishi, Abhiram, Manivardhan, Arjun',
 };
 
 const UNDERSTAND_ITEMS = [
