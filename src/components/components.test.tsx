@@ -5,6 +5,7 @@ import {
   createInitialState,
   pulseClock,
   setData,
+  setPower,
   setSave,
 } from '../simulation/memoryLogic';
 import { CircuitDiagram } from './CircuitDiagram';
@@ -39,13 +40,16 @@ describe('Complete Component Rendering & UI Integration', () => {
     expect(html).toContain('Quick Fun Quiz');
   });
 
-  it('renders SimpleMemoryStage for storing 1, holding 1, and storing 0', () => {
+  it('renders SimpleMemoryStage for storing 1, holding 1, storing 0, and Power OFF', () => {
     let state = createInitialState();
     const initialHtml = renderToStaticMarkup(
       <SimpleMemoryStage
         state={state}
         isPulsing={false}
         controlsLocked={false}
+        soundEnabled={true}
+        onTogglePower={noop}
+        onToggleSound={noop}
         onToggleData={noop}
         onToggleSave={noop}
         onPulseClock={noop}
@@ -53,6 +57,10 @@ describe('Complete Component Rendering & UI Integration', () => {
     );
     expect(initialHtml).toContain('I remember 0!');
     expect(initialHtml).toContain('I am keeping my old number!');
+    expect(initialHtml).toContain('Choose 0 or 1');
+    expect(initialHtml).toContain('Save or Remember');
+    expect(initialHtml).toContain('Update Memory');
+    expect(initialHtml).toContain('Turn Circuit ON/OFF');
 
     state = pulseClock(setSave(setData(state, 1), 1));
     const storedOneHtml = renderToStaticMarkup(
@@ -60,6 +68,9 @@ describe('Complete Component Rendering & UI Integration', () => {
         state={state}
         isPulsing={false}
         controlsLocked={false}
+        soundEnabled={true}
+        onTogglePower={noop}
+        onToggleSound={noop}
         onToggleData={noop}
         onToggleSave={noop}
         onPulseClock={noop}
@@ -75,6 +86,9 @@ describe('Complete Component Rendering & UI Integration', () => {
         state={state}
         isPulsing={false}
         controlsLocked={false}
+        soundEnabled={true}
+        onTogglePower={noop}
+        onToggleSound={noop}
         onToggleData={noop}
         onToggleSave={noop}
         onPulseClock={noop}
@@ -82,6 +96,23 @@ describe('Complete Component Rendering & UI Integration', () => {
     );
     expect(holdHtml).toContain('I remember 1!');
     expect(holdHtml).toContain('Blocked!');
+
+    // Power OFF clears memory
+    state = setPower(state, false);
+    const powerOffHtml = renderToStaticMarkup(
+      <SimpleMemoryStage
+        state={state}
+        isPulsing={false}
+        controlsLocked={false}
+        soundEnabled={true}
+        onTogglePower={noop}
+        onToggleSound={noop}
+        onToggleData={noop}
+        onToggleSave={noop}
+        onPulseClock={noop}
+      />
+    );
+    expect(powerOffHtml.replace(/<[^>]+>/g, '')).toContain('Power OFF — Memory cleared.');
   });
 
   it('renders Engineering CircuitDiagram with MUX, Flip-Flop, Feedback, and Next-State Equation', () => {

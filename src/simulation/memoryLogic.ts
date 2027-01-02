@@ -6,6 +6,7 @@ export type HighlightTarget =
   | 'data'
   | 'save'
   | 'clock'
+  | 'power'
   | 'mux'
   | 'muxI0'
   | 'muxI1'
@@ -28,6 +29,7 @@ export interface TimingSample {
 }
 
 export interface SimulatorState {
+  powerOn: boolean;
   data: Bit;
   save: Bit;
   clock: Bit;
@@ -66,6 +68,7 @@ export function createInitialState(): SimulatorState {
   const storedBit: Bit = 0;
 
   return {
+    powerOn: true,
     data,
     save,
     clock,
@@ -90,8 +93,62 @@ export function createInitialState(): SimulatorState {
   };
 }
 
+export function setPower(state: SimulatorState, nextPower: boolean): SimulatorState {
+  if (state.powerOn === nextPower) {
+    return state;
+  }
+
+  if (!nextPower) {
+    return {
+      ...state,
+      powerOn: false,
+      data: 0,
+      save: 0,
+      clock: 0,
+      storedBit: 0,
+      muxOutput: 0,
+      lastEdge: 'none',
+      lastAnimation: 'none',
+      eventMessage: 'Power OFF — Memory cleared.',
+      history: appendHistory(state.history, {
+        data: 0,
+        save: 0,
+        clock: 0,
+        storedBit: 0,
+        risingEdge: false,
+        label: 'PWR OFF',
+      }),
+    };
+  }
+
+  return {
+    ...state,
+    powerOn: true,
+    data: 0,
+    save: 0,
+    clock: 0,
+    storedBit: 0,
+    muxOutput: 0,
+    lastEdge: 'none',
+    lastAnimation: 'none',
+    eventMessage: 'Power ON — Circuit active. Memory initialized to 0.',
+    history: appendHistory(state.history, {
+      data: 0,
+      save: 0,
+      clock: 0,
+      storedBit: 0,
+      risingEdge: false,
+      label: 'PWR ON',
+    }),
+  };
+}
+
+export function togglePower(state: SimulatorState): SimulatorState {
+  return setPower(state, !state.powerOn);
+}
+
 export function setData(state: SimulatorState, nextData: Bit): SimulatorState {
-  if (state.data === nextData) {
+  if (!state.powerOn || state.data === nextData) {
     return state;
   }
 
@@ -123,15 +180,15 @@ export function toggleData(state: SimulatorState): SimulatorState {
 }
 
 export function setSave(state: SimulatorState, nextSave: Bit): SimulatorState {
-  if (state.save === nextSave) {
+  if (!state.powerOn || state.save === nextSave) {
     return state;
   }
 
   const muxOutput = computeMuxOutput(nextSave, state.data, state.storedBit);
   const eventMessage =
     nextSave === 1
-      ? `Saving is allowed. Press CLOCK to store ${state.data}.`
-      : `Saving is disabled. Your old number (${state.storedBit}) is safe.`;
+      ? `Ready to save new information. Press CLOCK to store ${state.data}.`
+      : `Keeping the previous information (${state.storedBit}).`;
 
   return {
     ...state,
@@ -155,7 +212,7 @@ export function toggleSave(state: SimulatorState): SimulatorState {
 }
 
 export function setClock(state: SimulatorState, nextClock: Bit): SimulatorState {
-  if (state.clock === nextClock) {
+  if (!state.powerOn || state.clock === nextClock) {
     return state;
   }
 
@@ -218,7 +275,7 @@ export function toggleClock(state: SimulatorState): SimulatorState {
  * the rising-edge indicator and the success/retention message.
  */
 export function finishClockPulse(state: SimulatorState): SimulatorState {
-  if (state.clock === 0) {
+  if (!state.powerOn || state.clock === 0) {
     return state;
   }
 
@@ -240,6 +297,9 @@ export function finishClockPulse(state: SimulatorState): SimulatorState {
  * If the clock starts at 1, it returns to 0 first so a clean rising edge occurs.
  */
 export function pulseClock(state: SimulatorState): SimulatorState {
+  if (!state.powerOn) {
+    return state;
+  }
   const lowState = state.clock === 1 ? setClock(state, 0) : state;
   const highState = setClock(lowState, 1);
   return finishClockPulse(highState);

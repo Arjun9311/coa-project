@@ -22,6 +22,7 @@ import {
   setSave,
   toggleClock,
   toggleData,
+  togglePower,
   toggleSave,
   type Bit,
   type HighlightTarget,
@@ -37,6 +38,11 @@ import {
   computeTeachStateAtStep,
   TEACH_ME_STEPS,
 } from './simulation/tutorials';
+import {
+  playClockButtonSound,
+  playPowerSwitchSound,
+  playToggleSound,
+} from './utils/switchAudio';
 
 type ViewMode = 'simple' | 'engineering';
 type ActiveActivity = 'free' | 'teach' | 'demo' | 'presentation';
@@ -49,6 +55,7 @@ export function App() {
   const [simState, setSimState] = useState<SimulatorState>(() => createInitialState());
   const [viewMode, setViewMode] = useState<ViewMode>('simple');
   const [activity, setActivity] = useState<ActiveActivity>('free');
+  const [soundEnabled, setSoundEnabled] = useState(true);
 
   const [teachIndex, setTeachIndex] = useState(0);
   const [demoIndex, setDemoIndex] = useState(0);
@@ -94,6 +101,7 @@ export function App() {
       setIsPulsing(true);
 
       setSimState((prev) => {
+        if (!prev.powerOn) return prev;
         const prepared = prepareState ? prepareState(prev) : prev;
         const lowFirst = prepared.clock === 1 ? setClock(prepared, 0) : prepared;
         return setClock(lowFirst, 1);
@@ -107,45 +115,132 @@ export function App() {
     [clearAllTimers, scheduleTimer]
   );
 
-  // Manual controls
-  const handleToggleData = () => {
+  // Manual & Switch Controls
+  const handleTogglePower = useCallback(() => {
     if (activity === 'demo' || activity === 'presentation' || isPulsing) return;
-    setSimState((prev) => toggleData(prev));
-  };
+    clearAllTimers();
+    setSimState((prev) => {
+      const next = togglePower(prev);
+      playPowerSwitchSound(soundEnabled, next.powerOn);
+      return next;
+    });
+  }, [activity, clearAllTimers, isPulsing, soundEnabled]);
 
-  const handleToggleSave = () => {
-    if (activity === 'demo' || activity === 'presentation' || isPulsing) return;
-    setSimState((prev) => toggleSave(prev));
-  };
+  const handleToggleSound = useCallback(() => {
+    setSoundEnabled((prev) => !prev);
+  }, []);
 
-  const handleToggleClock = () => {
+  const handleToggleData = useCallback(() => {
     if (activity === 'demo' || activity === 'presentation' || isPulsing) return;
-    setSimState((prev) => toggleClock(prev));
-  };
+    setSimState((prev) => {
+      if (!prev.powerOn) return prev;
+      const next = toggleData(prev);
+      playToggleSound(soundEnabled, next.data === 1);
+      return next;
+    });
+  }, [activity, isPulsing, soundEnabled]);
 
-  const handlePulseClock = () => {
+  const handleToggleSave = useCallback(() => {
     if (activity === 'demo' || activity === 'presentation' || isPulsing) return;
+    setSimState((prev) => {
+      if (!prev.powerOn) return prev;
+      const next = toggleSave(prev);
+      playToggleSound(soundEnabled, next.save === 1);
+      return next;
+    });
+  }, [activity, isPulsing, soundEnabled]);
+
+  const handleToggleClock = useCallback(() => {
+    if (activity === 'demo' || activity === 'presentation' || isPulsing) return;
+    setSimState((prev) => {
+      if (!prev.powerOn) return prev;
+      playClockButtonSound(soundEnabled);
+      return toggleClock(prev);
+    });
+  }, [activity, isPulsing, soundEnabled]);
+
+  const handlePulseClock = useCallback(() => {
+    if (activity === 'demo' || activity === 'presentation' || isPulsing) return;
+    if (!simState.powerOn) return;
+    playClockButtonSound(soundEnabled);
     triggerVisualPulse();
-  };
+  }, [activity, isPulsing, simState.powerOn, soundEnabled, triggerVisualPulse]);
 
   const handleQuickSaveBit = (bit: Bit) => {
-    if (activity !== 'free' || isPulsing) return;
+    if (activity !== 'free' || isPulsing || !simState.powerOn) return;
+    playClockButtonSound(soundEnabled);
     triggerVisualPulse((prev) => setSave(setData(prev, bit), 1));
   };
 
   const handleKeepCurrentValue = () => {
-    if (activity !== 'free' || isPulsing) return;
-    setSimState((prev) => setSave(prev, 0));
+    if (activity !== 'free' || isPulsing || !simState.powerOn) return;
+    setSimState((prev) => {
+      const next = setSave(prev, 0);
+      playToggleSound(soundEnabled, false);
+      return next;
+    });
   };
 
-  const handleResetEverything = () => {
+  const handleResetEverything = useCallback(() => {
     clearAllTimers();
     setDemoPlaying(false);
     setActivity('free');
+    playPowerSwitchSound(soundEnabled, true);
     setSimState(resetSimulation());
-  };
+  }, [clearAllTimers, soundEnabled]);
 
-  // Mode switching (keeps simulation state intact!)
+  // Global keyboard shortcuts (D, S, Space, P, R) ignoring text inputs & buttons
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName;
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          target.isContentEditable
+        ) {
+          return;
+        }
+        // Let focused buttons handle their own Space click without double-triggering
+        if (event.code === 'Space' && tag === 'BUTTON') {
+          return;
+        }
+      }
+
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+      const key = event.key.toLowerCase();
+      if (key === 'd') {
+        event.preventDefault();
+        handleToggleData();
+      } else if (key === 's') {
+        event.preventDefault();
+        handleToggleSave();
+      } else if (event.code === 'Space') {
+        event.preventDefault();
+        handlePulseClock();
+      } else if (key === 'p') {
+        event.preventDefault();
+        handleTogglePower();
+      } else if (key === 'r' && activity !== 'presentation') {
+        event.preventDefault();
+        handleResetEverything();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    activity,
+    handlePulseClock,
+    handleResetEverything,
+    handleToggleData,
+    handleTogglePower,
+    handleToggleSave,
+  ]);
+
   const handleSelectViewMode = (mode: ViewMode) => {
     setViewMode(mode);
   };
@@ -346,7 +441,6 @@ export function App() {
     }
   };
 
-  // Active component highlights
   let activeHighlights: HighlightTarget[] = [];
   if (activity === 'presentation') {
     activeHighlights = PRESENTATION_STEPS[presentationIndex].highlights;
@@ -458,14 +552,16 @@ export function App() {
           />
         )}
 
-        {/* MAIN VISUALIZATION STAGE */}
         {viewMode === 'simple' ? (
           <SimpleMemoryStage
             state={simState}
             isPulsing={isPulsing}
             controlsLocked={controlsLocked}
+            soundEnabled={soundEnabled}
             highlights={activeHighlights}
             largeMode={isPresentation}
+            onTogglePower={handleTogglePower}
+            onToggleSound={handleToggleSound}
             onToggleData={handleToggleData}
             onToggleSave={handleToggleSave}
             onPulseClock={handlePulseClock}
@@ -479,7 +575,10 @@ export function App() {
             <CircuitDiagram
               state={simState}
               presentationMode={isPresentation || activity === 'teach' || activity === 'demo'}
+              soundEnabled={soundEnabled}
               highlights={activeHighlights}
+              onTogglePower={handleTogglePower}
+              onToggleSound={handleToggleSound}
               onToggleData={handleToggleData}
               onToggleSave={handleToggleSave}
               onToggleClock={handleToggleClock}
@@ -501,7 +600,6 @@ export function App() {
           </>
         )}
 
-        {/* Presentation live values strip for Engineering view */}
         {isPresentation && viewMode === 'engineering' && (
           <section className="panel presentation-readout" aria-label="Presentation Live Values">
             <div className="readout-strip">
@@ -545,7 +643,6 @@ export function App() {
           </section>
         )}
 
-        {/* SECONDARY SECTIONS (hidden during Presentation Mode for zero distractions) */}
         {!isPresentation && (
           <>
             <div className="two-col-sections">

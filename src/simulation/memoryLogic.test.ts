@@ -5,6 +5,7 @@ import {
   resetSimulation,
   setClock,
   setData,
+  setPower,
   setSave,
 } from './memoryLogic';
 import {
@@ -213,5 +214,33 @@ describe('One-Bit Memory Simulation Logic', () => {
     expect(d4.data).toBe(1);
     expect(d4.save).toBe(0);
     expect(d4.storedBit).toBe(0);
+  });
+
+  it('clears volatile memory and blocks input controls when POWER is OFF', () => {
+    let state = createInitialState();
+    expect(state.powerOn).toBe(true);
+
+    // Save 1 into memory first
+    state = pulseClock(setSave(setData(state, 1), 1));
+    expect(state.storedBit).toBe(1);
+
+    // Turn POWER OFF -> clears volatile memory to 0
+    state = setPower(state, false);
+    expect(state.powerOn).toBe(false);
+    expect(state.storedBit).toBe(0);
+    expect(state.eventMessage).toBe('Power OFF — Memory cleared.');
+
+    // Changing DATA, SAVE, or pulsing CLOCK while unpowered does nothing
+    const lockedAttempt = pulseClock(setSave(setData(state, 1), 1));
+    expect(lockedAttempt.data).toBe(0);
+    expect(lockedAttempt.save).toBe(0);
+    expect(lockedAttempt.storedBit).toBe(0);
+
+    // Turn POWER ON -> initializes to 0 cleanly and accepts inputs again
+    state = setPower(state, true);
+    expect(state.powerOn).toBe(true);
+    expect(state.storedBit).toBe(0);
+    state = pulseClock(setSave(setData(state, 1), 1));
+    expect(state.storedBit).toBe(1);
   });
 });
